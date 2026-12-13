@@ -15,6 +15,7 @@ jobs:
   test:
     name: Test script
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -35,7 +36,7 @@ jobs:
           shellcheck -S error lab4/count_files.sh
           shellcheck -S error lab5/count_files.sh
 
-      - name: Run script
+      - name: Run script tests
         run: |
           mkdir -p /tmp/count-files-test
           touch /tmp/count-files-test/a.conf
@@ -52,6 +53,7 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     container: ${{ matrix.image }}
+
     strategy:
       fail-fast: false
       matrix:
@@ -73,7 +75,7 @@ jobs:
           path: |
             /var/cache/dnf
             /var/cache/libdnf5
-          key: dnf-${{ matrix.tag }}-${{ hashFiles('lab4/count-files.spec') }}
+          key: dnf-${{ matrix.tag }}-${{ hashFiles('packaging/rpm/count-files.spec') }}
           restore-keys: |
             dnf-${{ matrix.tag }}-
 
@@ -86,14 +88,15 @@ jobs:
 
           mkdir -p ~/rpmbuild/SOURCES/count-files-2.0
 
-          cp lab4/count_files.sh ~/rpmbuild/SOURCES/count-files-2.0/
-          cp lab4/count_files.1 ~/rpmbuild/SOURCES/count-files-2.0/
-          cp lab4/count_files.conf ~/rpmbuild/SOURCES/count-files-2.0/
+          cp lab4/count_files.sh \
+             lab4/count_files.1 \
+             lab4/count_files.conf \
+             ~/rpmbuild/SOURCES/count-files-2.0/
 
           tar czf ~/rpmbuild/SOURCES/count-files-2.0.tar.gz \
             -C ~/rpmbuild/SOURCES count-files-2.0
 
-          cp lab4/count-files.spec ~/rpmbuild/SPECS/
+          cp packaging/rpm/count-files.spec ~/rpmbuild/SPECS/
 
       - name: Build RPM
         run: rpmbuild -ba ~/rpmbuild/SPECS/count-files.spec
@@ -130,6 +133,7 @@ jobs:
     container: ${{ matrix.image }}
     env:
       DEBIAN_FRONTEND: noninteractive
+
     strategy:
       fail-fast: false
       matrix:
@@ -156,7 +160,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: /var/cache/apt/archives
-          key: apt-${{ matrix.tag }}-${{ hashFiles('lab5/debian/control') }}
+          key: apt-${{ matrix.tag }}-${{ hashFiles('packaging/deb/debian/control') }}
           restore-keys: |
             apt-${{ matrix.tag }}-
 
@@ -170,10 +174,11 @@ jobs:
         run: |
           mkdir -p build/count-files-1.0
 
-          cp lab5/count_files.sh build/count-files-1.0/
-          cp lab5/count_files.conf build/count-files-1.0/
-          cp -r lab5/debian build/count-files-1.0/
+          cp lab5/count_files.sh \
+             lab5/count_files.conf \
+             build/count-files-1.0/
 
+          cp -r packaging/deb/debian build/count-files-1.0/
           chmod +x build/count-files-1.0/debian/rules
 
           cd build/count-files-1.0
