@@ -273,8 +273,7 @@ Repository: https://localhost:8443/repo/"""
                 subject: "FAILURE: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
                 body: """Build ${env.BUILD_NUMBER} failed.
 
-Console: ${env.BUILD_URL}console""",
-                attachLog: true
+Console: ${env.BUILD_URL}console"""
             )
         }
 
